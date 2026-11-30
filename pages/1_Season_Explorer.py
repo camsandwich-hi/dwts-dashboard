@@ -46,6 +46,7 @@ dwts["pro_name"] = clean_professional_names(
     dwts["ballroom_partner"]
 )
 
+
 # --------------------------------------------------
 # PAGE HEADER
 # --------------------------------------------------
@@ -176,10 +177,14 @@ st.dataframe(
 
 st.header("Weekly Judges' Scores")
 
+# Explain how the dataset records judges' scores.
+# Some scores include averaged performances, team dances,
+# or bonus points, so recorded values can exceed 10.
 st.write(
-    "See how contestants' average judges' scores changed "
-    "throughout the season. Missing scores and zero "
-    "placeholders are excluded from the averages."
+    "Explore contestants' average recorded judges' scores "
+    "throughout the season. Scores may include adjustments "
+    "for multiple dances, team performances, and bonus points. "
+    "Missing values and post-elimination zeros are excluded."
 )
 
 # Create a list to store the weekly scores for each contestant.
@@ -369,7 +374,7 @@ if not weekly_df.empty:
             )
             st.caption(most_improved)
         else:
-            st.metric("📈 Most Improved", "N/A")
+            st.metric("Most Improved", "N/A")
             st.caption("Not enough weekly scores")
 
     with col3:
@@ -379,13 +384,16 @@ if not weekly_df.empty:
         )
         st.caption(scoring_leader)
 
-    # Explain how the statistics are calculated.
+    # Explain how the scoring statistics are calculated.
+    # # Recorded scores may include bonus points and averaged performances.
+    # # Only weeks with valid scores are included in these calculations.
     st.caption(
-        "Statistics use average judges' scores per recorded week. "
-        "Most Improved compares each contestant's first and last "
-        "scored weeks. Season averages include only weeks with "
-        "valid scores and are not adjusted for weeks competed."
-    )
+    "Statistics are based on recorded judges' scores, which may "
+    "include bonus points and averaged performances. "
+    "Most Improved compares each contestant's first and last "
+    "scored weeks. Season averages include only weeks with "
+    "valid scores and are not adjusted for the number of weeks competed."
+)
 
 else:
     st.info("No scoring statistics are available for this season.")

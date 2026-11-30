@@ -3,27 +3,26 @@
 # IMPORT LIBRARIES
 # --------------------------------------------------
 
-# Streamlit builds our interactive website.
+# Streamlit creates the interactive dashboard.
 import streamlit as st
 
-# Pandas reads and analyzes our DWTS dataset.
+# Pandas loads and analyzes our DWTS dataset.
 import pandas as pd
 
-# Plotly Express creates interactive charts.
-import plotly.express as px
-
-# Import our shared function for cleaning professional dancer names.
+# Import our shared professional dancer name cleaner.
 from data_utils import clean_professional_names
+
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
 # --------------------------------------------------
 
-# Configure the browser tab and page layout.
+# Configure the homepage browser tab and layout.
 st.set_page_config(
-    page_title="Dancing with the Data",
-    page_icon="🏆",
-    layout="wide"
+    page_title="Dancing with the Data | Home",
+    page_icon=":material/auto_awesome:",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 
@@ -31,237 +30,402 @@ st.set_page_config(
 # LOAD DATA
 # --------------------------------------------------
 
-# Load our contestant dataset.
-dwts = pd.read_csv("data/2026_MCM_Problem_C_Data.csv")
+# Cache the dataset to avoid reloading it every
+# time a visitor interacts with the dashboard.
+@st.cache_data
+def load_data():
+    return pd.read_csv(
+        "data/2026_MCM_Problem_C_Data.csv"
+    )
 
 
-# --------------------------------------------------
-# CLEAN PROFESSIONAL DANCER NAMES
-# --------------------------------------------------
+# Load the dataset.
+df = load_data()
 
-# Use our shared cleaning function to standardize names.
-# Keep the original ballroom_partner column unchanged.
-dwts["pro_name"] = clean_professional_names(
-    dwts["ballroom_partner"]
+# Standardize professional dancer names.
+df["pro_name"] = clean_professional_names(
+    df["ballroom_partner"]
 )
 
-# --------------------------------------------------
-# CALCULATE DASHBOARD STATISTICS
-# --------------------------------------------------
-
-# Count the number of unique seasons.
-total_seasons = dwts["season"].nunique()
-
-# Count contestant records in the dataset.
-total_contestants = len(dwts)
-
-# Count unique professional dancer names after cleaning.
-total_pros = dwts["pro_name"].nunique()
+# Convert placements into numeric values.
+# Invalid or missing placements become NaN.
+df["numeric_placement"] = pd.to_numeric(
+    df["placement"],
+    errors="coerce"
+)
 
 
 # --------------------------------------------------
-# HOMEPAGE HEADER
+# DASHBOARD BRANDING
 # --------------------------------------------------
 
-# Use gold text and letter spacing for a professional,
-# ballroom-inspired introduction.
-
+# Add custom styling for the homepage.
+# These styles use our established DWTS-inspired
+# gold and dark-purple color palette.
 st.markdown(
-    "<p style='color: #D4AF37; font-size: 14px; "
-    "font-weight: 600; letter-spacing: 3px;'>"
-    "WELCOME TO THE BALLROOM"
-    "</p>",
+    """
+    <style>
+
+    /* Create more space around the homepage content. */
+    .block-container {
+        padding-top: 3rem;
+        padding-bottom: 4rem;
+    }
+
+    /* Style the small gold section labels. */
+    .gold-label {
+        color: #D4AF37;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        margin-bottom: 0.8rem;
+    }
+
+    /* Style the main homepage title. */
+    .hero-title {
+        font-size: clamp(3rem, 6vw, 5.5rem);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -2px;
+        color: #F5F0FF;
+        margin-bottom: 1.2rem;
+    }
+
+    /* Highlight part of the homepage title in gold. */
+    .gold-text {
+        color: #D4AF37;
+    }
+
+    /* Style the introduction beneath the title. */
+    .hero-description {
+        color: #D9D2E5;
+        font-size: 1.2rem;
+        line-height: 1.8;
+        max-width: 800px;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Create a subtle decorative gold divider. */
+    .gold-divider {
+        height: 2px;
+        width: 100%;
+        background: linear-gradient(
+            90deg,
+            #D4AF37,
+            rgba(212, 175, 55, 0.15),
+            transparent
+        );
+        margin: 2rem 0;
+    }
+
+    /* Style the description inside each explorer card. */
+    .explorer-description {
+        color: #C9C0D5;
+        font-size: 1rem;
+        line-height: 1.7;
+        min-height: 5.5rem;
+    }
+
+    /* Style the small numbers above explorer titles. */
+    .explorer-number {
+        color: #D4AF37;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    /* Style the closing message. */
+    .closing-message {
+        text-align: center;
+        color: #C9C0D5;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        padding: 1.5rem 0;
+    }
+
+    /* Give page navigation buttons a consistent style. */
+    div.stPageLink a {
+        border-radius: 10px;
+    }
+
+    </style>
+    """,
     unsafe_allow_html=True
 )
 
-st.title("Dancing with the Data")
 
-st.subheader("The Statistics Behind the Mirrorball Trophy")
+# --------------------------------------------------
+# HERO SECTION
+# --------------------------------------------------
 
-st.write(
-    "Explore the celebrities, professional dancers, "
-    "judges' scores, and unforgettable moments from "
-    "Dancing with the Stars."
+# Introduce the dashboard with a dramatic title.
+st.markdown(
+    '<p class="gold-label">WELCOME TO THE BALLROOM</p>',
+    unsafe_allow_html=True
 )
 
-st.divider()
-
-
-
-# --------------------------------------------------
-# EXPLORE THE BALLROOM
-# --------------------------------------------------
-
-# Give visitors an easy way to navigate the dashboard.
-st.header("Explore the Ballroom")
-
-st.write(
-    "Discover the stories behind the statistics. "
-    "Explore individual seasons, professional dancers, "
-    "and their journeys to the Mirrorball Trophy."
+st.markdown(
+    """
+    <div class="hero-title">
+        Dancing with<br>
+        <span class="gold-text">the Data.</span>
+    </div>
+    """,
+    unsafe_allow_html=True
 )
 
-# Create two columns so our explorer cards appear side by side.
-season_col, pro_col = st.columns(2, gap="medium")
+st.markdown(
+    """
+    <p class="hero-description">
+        Step beyond the spotlight and explore the numbers
+        behind Dancing with the Stars. Discover unforgettable
+        contestants, legendary professional dancers,
+        competition records, and the scoring journeys
+        that shaped the ballroom.
+    </p>
+    """,
+    unsafe_allow_html=True
+)
 
-# --------------------------------------------------
-# SEASON EXPLORER CARD
-# --------------------------------------------------
-
-with season_col:
-    with st.container(border=True):
-
-        st.subheader("Season Explorer")
-
-        st.write(
-            "Explore contestants, final standings, professional "
-            "partners, and weekly scores across every season."
-        )
-
-        # Navigate to the Season Explorer page.
-        st.page_link(
-            "pages/1_Season_Explorer.py",
-            label="Explore Seasons",
-            icon=":material/arrow_forward:"
-        )
-
-# --------------------------------------------------
-# PROFESSIONAL DANCER EXPLORER CARD
-# --------------------------------------------------
-
-with pro_col:
-    with st.container(border=True):
-
-        st.subheader("Pro Dancer Explorer")
-
-        st.write(
-            "Explore professional dancers' careers, celebrity "
-            "partners, competition results, and Mirrorball wins."
-        )
-
-        # Navigate to the Professional Dancer Explorer page.
-        st.page_link(
-            "pages/2_Professional_Dancer_Explorer.py",
-            label="Explore Professionals",
-            icon=":material/arrow_forward:"
-        )
-
-st.divider()
+# Add a gold accent beneath the introduction.
+st.markdown(
+    '<div class="gold-divider"></div>',
+    unsafe_allow_html=True
+)
 
 
 # --------------------------------------------------
-# DASHBOARD OVERVIEW
+# THE BALLROOM BY THE NUMBERS
 # --------------------------------------------------
 
-# Display three statistics side by side.
-col1, col2, col3 = st.columns(3)
+st.markdown(
+    '<p class="gold-label">THE BALLROOM BY THE NUMBERS</p>',
+    unsafe_allow_html=True
+)
+
+st.subheader("A Legacy of Competition")
+
+st.write(
+    "Explore the history captured in our Dancing "
+    "with the Stars dataset."
+)
+
+# Calculate the number of unique seasons.
+total_seasons = df["season"].nunique()
+
+# Count celebrity-season appearances.
+total_celebrities = len(
+    df[["celebrity_name", "season"]].drop_duplicates()
+)
+
+# Count unique professional dancers.
+total_professionals = df["pro_name"].nunique()
+
+# Count different professionals with at least one win.
+total_champions = df.loc[
+    df["numeric_placement"] == 1,
+    "pro_name"
+].nunique()
+
+
+# Display four overview statistics.
+col1, col2, col3, col4 = st.columns(4)
 
 with col1:
     st.metric(
-        label="Seasons",
-        value=total_seasons
+        "Seasons",
+        total_seasons
     )
 
 with col2:
     st.metric(
-        label="Contestant Records",
-        value=total_contestants
+        "Celebrity Entries",
+        total_celebrities
     )
 
 with col3:
     st.metric(
-        label="Professional Dancers",
-        value=total_pros
+        "Professional Dancers",
+        total_professionals
     )
 
-st.divider()
-
-
-# --------------------------------------------------
-# MIRRORBALL TROPHY LEADERBOARD
-# --------------------------------------------------
-
-# Keep only contestants who finished in first place.
-# Each row represents a winning celebrity and their
-# professional dance partner.
-winners = dwts[dwts["placement"] == 1].copy()
-
-# Count how many winning seasons each professional
-# dancer has appeared in.
-pro_wins = (
-    winners["pro_name"]
-    .value_counts()
-    .reset_index()
-)
-
-# Rename the columns for the chart.
-pro_wins.columns = [
-    "Professional Dancer",
-    "Mirrorball Wins"
-]
-
-# Display the leaderboard heading.
-st.header("Mirrorball Trophy Leaderboard")
-
-
-# --------------------------------------------------
-# MIRRORBALL LEADERBOARD CHART
-# --------------------------------------------------
-
-# Display only the top 10 dancers on the homepage.
-# The complete results remain available in pro_wins.
-top_pros = pro_wins.head(10).copy()
-
-# Create a horizontal bar chart using our gold theme.
-fig = px.bar(
-    top_pros,
-    x="Mirrorball Wins",
-    y="Professional Dancer",
-    orientation="h",
-    text="Mirrorball Wins",
-    title="Professional Dancers with the Most Wins"
-)
-
-# Style the chart to match our DWTS-inspired theme.
-fig.update_traces(
-    marker_color="#D4AF37",
-    textposition="outside",
-    hovertemplate=(
-        "<b>%{y}</b>"
-        "<br>Mirrorball Wins: %{x}"
-        "<extra></extra>"
+with col4:
+    st.metric(
+        "Mirrorball Champions",
+        total_champions
     )
-)
 
-# Keep the highest number of wins at the top.
-fig.update_layout(
-    yaxis={"categoryorder": "total ascending"},
-    xaxis_title="Mirrorball Wins",
-    yaxis_title=None,
-    height=450,
-    margin=dict(l=10, r=45, t=60, b=30),
-    showlegend=False
+st.markdown(
+    '<div class="gold-divider"></div>',
+    unsafe_allow_html=True
 )
-
-# Give the labels a little extra space.
-fig.update_xaxes(
-    range=[0, top_pros["Mirrorball Wins"].max() + 1],
-    dtick=1
-)
-
-# Display the interactive chart.
-st.plotly_chart(
-    fig,
-    use_container_width=True
-)
-
 
 
 # --------------------------------------------------
-# INTERACTIVE BUTTON
+# EXPLORE THE DASHBOARD
 # --------------------------------------------------
 
-# Keep our original interactive button for now.
-# We can replace this with homepage navigation later.
-if st.button("Let's Dance!"):
-    st.balloons()
+st.markdown(
+    '<p class="gold-label">YOUR BACKSTAGE PASS</p>',
+    unsafe_allow_html=True
+)
+
+st.header("Explore the Ballroom")
+
+st.write(
+    "Choose where to begin. Each explorer offers "
+    "a different way to discover the stories and "
+    "statistics behind Dancing with the Stars."
+)
+
+st.write("")
+
+
+# --------------------------------------------------
+# EXPLORER CARD HELPER
+# --------------------------------------------------
+
+# Create a reusable function for navigation cards.
+# This keeps all five explorer cards consistent.
+def explorer_card(number, title, description, page_path):
+
+    # Place the card content inside a bordered container.
+    with st.container(border=True):
+
+        # Display the section number in gold.
+        st.markdown(
+            f'<p class="explorer-number">{number}</p>',
+            unsafe_allow_html=True
+        )
+
+        # Display the explorer title.
+        st.subheader(title)
+
+        # Display a short description.
+        st.markdown(
+            f'<p class="explorer-description">'
+            f'{description}'
+            f'</p>',
+            unsafe_allow_html=True
+        )
+
+        # Create a clickable link to the Streamlit page.
+        st.page_link(
+            page_path,
+            label="Explore",
+            icon=":material/arrow_forward:",
+            use_container_width=True
+        )
+
+
+# --------------------------------------------------
+# FIRST ROW OF EXPLORER CARDS
+# --------------------------------------------------
+
+# Create three columns for the first three explorers.
+col1, col2, col3 = st.columns(3)
+
+with col1:
+
+    explorer_card(
+        "01 / THE COMPETITION",
+        "Season Explorer",
+        "Travel through DWTS history one season at a "
+        "time. Explore contestants, final placements, "
+        "weekly scores, and season highlights.",
+        "pages/1_Season_Explorer.py"
+    )
+
+with col2:
+
+    explorer_card(
+        "02 / THE PROFESSIONALS",
+        "Professional Dancer Explorer",
+        "Discover the professional dancers behind "
+        "the performances. Explore partnerships, "
+        "career achievements, and competition history.",
+        "pages/2_Professional_Dancer_Explorer.py"
+    )
+
+with col3:
+
+    explorer_card(
+        "03 / BEHIND THE SPOTLIGHT",
+        "Celebrity Explorer",
+        "Get to know the celebrities who entered "
+        "the ballroom. Explore their backgrounds, "
+        "professional partners, and scoring journeys.",
+        "pages/3_Celebrity_Explorer.py"
+    )
+
+
+# --------------------------------------------------
+# SECOND ROW OF EXPLORER CARDS
+# --------------------------------------------------
+
+# Add spacing between the two rows.
+st.write("")
+
+# Use two columns for the remaining explorers.
+col4, col5 = st.columns(2)
+
+with col4:
+
+    explorer_card(
+        "04 / THE ULTIMATE SHOWDOWN",
+        "Head-to-Head Comparison",
+        "Put two celebrities or professional dancers "
+        "side by side. Compare their competition "
+        "statistics, scoring histories, and "
+        "career achievements.",
+        "pages/4_Head_to_Head.py"
+    )
+
+with col5:
+
+    explorer_card(
+        "05 / THE HALL OF FAME",
+        "Records & Statistics",
+        "Explore Mirrorball champions, top-scoring "
+        "celebrities, experienced professionals, "
+        "and scoring trends across DWTS history.",
+        "pages/5_Records_and_Statistics.py"
+    )
+
+
+# --------------------------------------------------
+# CLOSING SECTION
+# --------------------------------------------------
+
+st.markdown(
+    '<div class="gold-divider"></div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<p class="gold-label" style="text-align:center;">'
+    'EVERY SEASON HAS A STORY'
+    '</p>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    """
+    <div class="closing-message">
+        Behind every perfect score, unforgettable routine,
+        and Mirrorball Trophy is a story worth exploring.
+        <br>
+        Discover the data. Relive the competition.
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+# Explain the dataset's scope.
+st.caption(
+    "Dancing with the Data is an independent educational "
+    "dashboard built using historical Dancing with the Stars "
+    "competition data from the 2026 Mathematical Contest "
+    "in Modeling (Problem C)."
+)
