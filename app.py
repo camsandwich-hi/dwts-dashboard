@@ -9,8 +9,8 @@ import streamlit as st
 # Pandas loads and analyzes our DWTS dataset.
 import pandas as pd
 
-# Import our shared professional dancer name cleaner.
-from data_utils import clean_professional_names
+# Import our shared data loader and name cleaner.
+from data_utils import load_dwts_data, clean_professional_names
 
 
 # --------------------------------------------------
@@ -30,16 +30,14 @@ st.set_page_config(
 # LOAD DATA
 # --------------------------------------------------
 
-# Cache the dataset to avoid reloading it every
-# time a visitor interacts with the dashboard.
+# Cache the combined dataset to avoid reloading it
+# every time a visitor interacts with the dashboard.
 @st.cache_data
 def load_data():
-    return pd.read_csv(
-        "data/2026_MCM_Problem_C_Data.csv"
-    )
+    return load_dwts_data()
 
 
-# Load the dataset.
+# Load all available seasons.
 df = load_data()
 
 # Standardize professional dancer names.
@@ -53,7 +51,6 @@ df["numeric_placement"] = pd.to_numeric(
     df["placement"],
     errors="coerce"
 )
-
 
 # --------------------------------------------------
 # DASHBOARD BRANDING
@@ -422,10 +419,11 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# Explain the dataset's scope.
+# Explain the dataset's scope and sources.
 st.caption(
     "Dancing with the Data is an independent educational "
-    "dashboard built using historical Dancing with the Stars "
-    "competition data from the 2026 Mathematical Contest "
-    "in Modeling (Problem C)."
+    "dashboard built using historical competition data "
+    "from the 2026 Mathematical Contest in Modeling "
+    "(Problem C), supplemented with Season 35 competition "
+    "results and judges' scores compiled from public sources."
 )

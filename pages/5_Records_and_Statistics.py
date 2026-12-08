@@ -13,7 +13,7 @@ import pandas as pd
 import plotly.express as px
 
 # Import our shared professional dancer name cleaner.
-from data_utils import clean_professional_names
+from data_utils import load_dwts_data, clean_professional_names
 
 
 # --------------------------------------------------
@@ -36,9 +36,7 @@ st.set_page_config(
 # reload the CSV whenever a visitor changes a selection.
 @st.cache_data
 def load_data():
-    return pd.read_csv(
-        "data/2026_MCM_Problem_C_Data.csv"
-    )
+    return load_dwts_data()
 
 
 # Load the DWTS competition dataset.

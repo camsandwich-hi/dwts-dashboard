@@ -10,7 +10,7 @@ import streamlit as st
 import pandas as pd
 
 # Import our shared professional dancer name cleaning function.
-from data_utils import clean_professional_names
+from data_utils import load_dwts_data, clean_professional_names
 
 
 # --------------------------------------------------
@@ -33,7 +33,7 @@ st.set_page_config(
 # every time a visitor interacts with the page.
 @st.cache_data
 def load_data():
-    return pd.read_csv("data/2026_MCM_Problem_C_Data.csv")
+    return load_dwts_data()
 
 
 # Load the DWTS dataset.
@@ -220,25 +220,24 @@ def format_placement(place):
 # DETERMINE COMPETITION RESULT
 # --------------------------------------------------
 
-# Use final placement to create a simple
-# description of the celebrity's competition result.
+# Retrieve the actual competition result from the dataset.
+result = profile["results"]
 
-if pd.isna(placement):
-    competition_status = "N/A"
-
-elif int(placement) == 1:
+# Use descriptive labels for the winner and runner-up.
+if pd.notna(placement) and int(placement) == 1:
     competition_status = "Winner"
 
-elif int(placement) == 2:
+elif pd.notna(placement) and int(placement) == 2:
     competition_status = "Runner-Up"
 
-elif int(placement) == 3:
-    competition_status = "Finalist"
+# Display the actual result, including elimination
+# weeks, final placements, and withdrawals.
+elif pd.notna(result) and str(result).strip():
+    competition_status = str(result).strip()
 
+# If the result is missing, use the final placement.
 else:
-    competition_status = "Contestant"
-
-
+    competition_status = format_placement(placement)
 # --------------------------------------------------
 # DISPLAY CELEBRITY PROFILE CARDS
 # --------------------------------------------------

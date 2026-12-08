@@ -3,7 +3,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 # Import our shared function for cleaning professional dancer names.
-from data_utils import clean_professional_names
+from data_utils import load_dwts_data, clean_professional_names
 
 # Configure the page.
 st.set_page_config(
@@ -16,7 +16,7 @@ st.set_page_config(
 # Update this path if your CSV is stored somewhere different.
 @st.cache_data
 def load_data():
-    return pd.read_csv("data/2026_MCM_Problem_C_Data.csv")
+    return load_dwts_data()
 
 df = load_data()
 
