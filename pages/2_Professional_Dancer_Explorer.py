@@ -3,6 +3,11 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 # Import our shared function for cleaning professional dancer names.
+from navigation import (
+    render_top_navigation,
+    render_bottom_navigation
+)
+
 from data_utils import load_dwts_data, clean_professional_names
 
 # Configure the page.
@@ -11,6 +16,10 @@ st.set_page_config(
     page_icon=":material/steps:",
     layout="wide"
 )
+
+
+# Display shared top navigation.
+render_top_navigation("Professional Dancer Explorer")
 
 # Load the DWTS dataset.
 # Update this path if your CSV is stored somewhere different.
@@ -212,3 +221,10 @@ fig.add_scatter(
 
 # Display the chart.
 st.plotly_chart(fig, use_container_width=True)
+
+
+# --------------------------------------------------
+# BOTTOM NAVIGATION
+# --------------------------------------------------
+
+render_bottom_navigation("Professional Dancer Explorer")

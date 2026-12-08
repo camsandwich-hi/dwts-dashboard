@@ -13,6 +13,11 @@ import pandas as pd
 import plotly.express as px
 
 # Import our shared professional dancer name cleaning function.
+from navigation import (
+    render_top_navigation,
+    render_bottom_navigation
+)
+
 from data_utils import load_dwts_data, clean_professional_names
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -24,6 +29,10 @@ st.set_page_config(
     page_icon="🪩",
     layout="wide"
 )
+
+
+# Display shared top navigation.
+render_top_navigation("Season Explorer")
 
 
 # --------------------------------------------------
@@ -460,3 +469,10 @@ if available_weeks:
 
 else:
     st.info("No weekly scoring data is available.")
+
+
+# --------------------------------------------------
+# BOTTOM NAVIGATION
+# --------------------------------------------------
+
+render_bottom_navigation("Season Explorer")

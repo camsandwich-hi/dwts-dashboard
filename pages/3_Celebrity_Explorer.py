@@ -10,6 +10,11 @@ import streamlit as st
 import pandas as pd
 
 # Import our shared professional dancer name cleaning function.
+from navigation import (
+    render_top_navigation,
+    render_bottom_navigation
+)
+
 from data_utils import load_dwts_data, clean_professional_names
 
 
@@ -23,6 +28,10 @@ st.set_page_config(
     page_icon=":material/star:",
     layout="wide"
 )
+
+
+# Display shared top navigation.
+render_top_navigation("Celebrity Explorer")
 
 
 # --------------------------------------------------
@@ -455,3 +464,10 @@ with info4:
         "Home Country / Region",
         display_value(celebrity_country)
     )
+
+
+# --------------------------------------------------
+# BOTTOM NAVIGATION
+# --------------------------------------------------
+
+render_bottom_navigation("Celebrity Explorer")

@@ -13,6 +13,11 @@ import pandas as pd
 import plotly.express as px
 
 # Import our shared professional dancer name cleaner.
+from navigation import (
+    render_top_navigation,
+    render_bottom_navigation
+)
+
 from data_utils import load_dwts_data, clean_professional_names
 
 
@@ -26,6 +31,10 @@ st.set_page_config(
     page_icon=":material/compare_arrows:",
     layout="wide"
 )
+
+
+# Display shared top navigation.
+render_top_navigation("Head-to-Head Comparison")
 
 
 # --------------------------------------------------
@@ -342,6 +351,7 @@ if comparison_mode == "Celebrities":
             "for one of the selected celebrities."
         )
 
+        render_bottom_navigation("Head-to-Head Comparison")
         st.stop()
 
     # Retrieve the matching competition records.
@@ -817,3 +827,10 @@ else:
             "No career placement data is available "
             "for these professional dancers."
         )
+
+
+# --------------------------------------------------
+# BOTTOM NAVIGATION
+# --------------------------------------------------
+
+render_bottom_navigation("Head-to-Head Comparison")

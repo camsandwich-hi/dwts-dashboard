@@ -284,7 +284,7 @@ st.write("")
 # --------------------------------------------------
 
 # Create a reusable function for navigation cards.
-# This keeps all five explorer cards consistent.
+# This keeps all six explorer cards consistent.
 def explorer_card(number, title, description, page_path):
 
     # Place the card content inside a bordered container.
@@ -364,8 +364,8 @@ with col3:
 # Add spacing between the two rows.
 st.write("")
 
-# Use two columns for the remaining explorers.
-col4, col5 = st.columns(2)
+# Use three columns for the remaining explorers.
+col4, col5, col6 = st.columns(3)
 
 with col4:
 
@@ -390,7 +390,16 @@ with col5:
         "pages/5_Records_and_Statistics.py"
     )
 
+with col6:
 
+    explorer_card(
+        "06 / THE POWER OF THE AUDIENCE",
+        "Fan Voting Analysis",
+        "Explore estimated audience support, "
+        "celebrity popularity, and the relationship "
+        "between judges' scores and fan voting.",
+        "pages/6_Fan_Voting_Analysis.py"
+    )
 # --------------------------------------------------
 # CLOSING SECTION
 # --------------------------------------------------
