@@ -75,11 +75,15 @@ resource "azurerm_linux_web_app" "dwts_app" {
 
   # Configure how our Python website will run.
   site_config {
+    # Keep the application running.
+    always_on = true
 
-    # Streamlit listens on port 8501 by default.
+    # Enable WebSocket connections for Streamlit.
+    websockets_enabled = true
+
+    # Start the Streamlit dashboard.
     app_command_line = "python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8000"
 
-    # Use Python as the application runtime.
     application_stack {
       python_version = var.python_version
     }
@@ -90,7 +94,7 @@ resource "azurerm_linux_web_app" "dwts_app" {
     SCM_DO_BUILD_DURING_DEPLOYMENT = "true"
     ENABLE_ORYX_BUILD              = "true"
     WEBSITES_PORT                  = "8000"
-}
+  }
 
   # Add identifying tags.
   tags = {

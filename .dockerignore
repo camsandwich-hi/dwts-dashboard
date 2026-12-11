@@ -1,0 +1,44 @@
+# Git files
+.git/
+.gitignore
+
+# Python virtual environments and cache files
+.venv/
+venv/
+**/__pycache__/
+**/*.pyc
+
+# Terraform files and infrastructure state
+.terraform/
+**/.terraform/
+**/.terraform.lock.hcl
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/*.tfvars.json
+**/*.tfplan
+terraform.tfstate.d/
+terraform/
+environments/
+*.tf
+
+# Sensitive information
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Development and research files
+.agents/
+.vscode/
+notebooks/
+**/.ipynb_checkpoints/
+models/
+
+# Deployment packages
+*.zip
+
+# macOS system files
+**/.DS_Store
+
+# Documentation
+README.md
