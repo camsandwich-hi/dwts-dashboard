@@ -59,3 +59,16 @@ __pycache__/
 terraform.tfstate.d/
 *.tfplan
 app.zip
+# ------------------------------------------
+# LOCAL DEVELOPMENT AND RESEARCH
+# ------------------------------------------
+
+# Ignore local AI agent configuration.
+.agents/
+
+# Exclude unfinished research notebooks.
+notebooks/
+.ipynb_checkpoints/
+
+# Ignore local editor settings.
+.vscode/
